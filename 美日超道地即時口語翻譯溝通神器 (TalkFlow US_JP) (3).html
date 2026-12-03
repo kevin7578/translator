@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TalkFlow US/JP｜美日超道地即時口語翻譯溝通神器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與高質感自適應色票（深色護眼 / 日間高對比淺色）
+       ========================================================================== */
+    :root {
+      --bg-app: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #1b2438;
+      --bg-input: #0c1220;
+      --border-subtle: #25334d;
+      --border-strong: #3b4f75;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent-us: #38bdf8;
+      --accent-us-bg: rgba(56, 189, 248, 0.14);
+      --accent-us-border: rgba(56, 189, 248, 0.42);
+
+      --accent-jp: #fb7185;
+      --accent-jp-bg: rgba(251, 113, 133, 0.14);
+      --accent-jp-border: rgba(251, 113, 133, 0.42);
+
+      --accent-teal: #2dd4bf;
+      --accent-teal-bg: rgba(45, 212, 191, 0.14);
+      --accent-teal-border: rgba(45, 212, 191, 0.4);
+
+      --accent-amber: #fbbf24;
+      --accent-amber-bg: rgba(251, 191, 36, 0.14);
+      --accent-amber-border: rgba(251, 191, 36, 0.4);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #e8eef7;
+      --bg-input: #f8fafc;
+      --border-subtle: #d4dfed;
+      --border-strong: #b4c5dc;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --accent-us: #0284c7;
+      --accent-us-bg: rgba(2, 132, 199, 0.1);
+      --accent-us-border: rgba(2, 132, 199, 0.38);
+
+      --accent-jp: #e11d48;
+      --accent-jp-bg: rgba(225, 29, 72, 0.09);
+      --accent-jp-border: rgba(225, 29, 72, 0.36);
+
+      --accent-teal: #0d9488;
+      --accent-teal-bg: rgba(13, 148, 136, 0.1);
+      --accent-teal-border: rgba(13, 148, 136, 0.36);
+
+      --accent-amber: #d97706;
+      --accent-amber-bg: rgba(217, 119, 6, 0.1);
+      --accent-amber-border: rgba(217, 119, 6, 0.36);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang TC", "Noto Sans TC", "Hiragino Sans", "Microsoft JhengHei", sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .card-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    }
+    .box-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+    .box-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 14px;
+    }
+    .box-input:focus {
+      outline: none;
+      border-color: var(--accent-teal);
+    }
+
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .ui-btn:hover { filter: brightness(1.07); }
+    .ui-btn:active { transform: scale(0.97); }
+    .ui-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-gradient-teal {
+      background: linear-gradient(135deg, #14b8a6, #0ea5e9);
+      color: #04131c;
+      border: none;
+      box-shadow: 0 6px 18px rgba(20, 184, 166, 0.32);
+    }
+    .btn-gradient-us {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #04131c;
+      border: none;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.3);
+    }
+    .btn-gradient-jp {
+      background: linear-gradient(135deg, #e11d48, #fb7185);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(251, 113, 133, 0.3);
+    }
+
+    /* 錄音呼吸脈衝動畫 */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(251, 113, 133, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0); }
+    }
+    .mic-recording {
+      animation: micPulse 1.2s infinite;
+      background: #e11d48 !important;
+      color: #ffffff !important;
+      border-color: #fb7185 !important;
+    }
+
+    /* 載入三點動畫 */
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .loading-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent-teal);
+      display: inline-block; animation: dotBounce 1.2s infinite ease-in-out both;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.16s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* 分頁切換 */
+    .tab-view { display: none; animation: fadeIn 0.18s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      background: var(--accent-teal-bg);
+      color: var(--accent-teal);
+      border-color: var(--accent-teal-border);
+    }
+
+    /* 語氣膠囊 */
+    .tone-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tone-chip.active {
+      background: var(--accent-teal-bg);
+      color: var(--accent-teal);
+      border-color: var(--accent-teal-border);
+    }
+
+    /* 手機底部固定對話雙麥克風操作列 */
+    .floating-talk-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 45;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    /* 全螢幕給對方看 Modal */
+    .fullscreen-overlay {
+      position: fixed; inset: 0; z-index: 95;
+      background: #060a12;
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+    .fullscreen-overlay.open { display: flex; }
+    .flip-180 { transform: rotate(180deg); transition: transform 0.28s ease; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; top: 72px; right: 16px; z-index: 100;
+      display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px);
+    }
+    .toast-pill {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--accent-teal-border);
+      border-left: 4px solid var(--accent-teal);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.18s ease;
+    }
+    .toast-pill.warn { border-color: var(--accent-amber-border); border-left-color: var(--accent-amber); }
+
+    body.has-bottom-bar { padding-bottom: 104px; }
+
+    /* 面對面雙屏分割模式（一邊中文、一邊日／英文） */
+    .split-arena {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 140px);
+      min-height: 500px;
+      gap: 10px;
+    }
+    .split-half {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      overflow-y: auto;
+      transition: transform 0.25s ease;
+    }
+    .split-partner-flipped {
+      transform: rotate(180deg);
+    }
+    .reply-chip {
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: left;
+      border: 1px solid var(--accent-teal-border);
+      background: var(--accent-teal-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .reply-chip:hover { filter: brightness(1.1); }
+    .reply-chip:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="has-bottom-bar">
+  <!-- ========================================================================
+       頂部工具列：品牌、對象快速切換 (🇺🇸 美國人 / 🇯🇵 日本人)、分頁與主題
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 border-b" style="background: var(--bg-surface); border-color: var(--border-subtle);">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs"
+               style="background: linear-gradient(135deg,#14b8a6,#38bdf8); color:#04131c;">
+            TF
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold m-0 leading-tight">TalkFlow 美日口語神器</h1>
+            <p class="text-[11px] m-0" style="color: var(--text-muted);">極速精準・母語口語・雙向語音溝通</p>
+          </div>
+        </div>
+
+        <!-- 對象快速切換器 -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex p-1 rounded-xl border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+            <button type="button" id="partnerUsBtn" class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all">🇺🇸 美國人</button>
+            <button type="button" id="partnerJpBtn" class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all">🇯🇵 日本人</button>
+          </div>
+          <button type="button" id="openSettingsBtn" class="ui-btn text-xs px-2.5 py-1.5" title="翻譯引擎與網頁匯出設定">⚙️ 匯出/引擎</button>
+          <button type="button" id="themeBtn" class="ui-btn text-xs px-2.5 py-1.5" aria-label="切換深淺主題">☀️</button>
+        </div>
+      </div>
+
+      <!-- 主功能分頁 -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto" role="tablist">
+        <button type="button" class="nav-btn active" data-tab="view-talk">💬 即時雙向溝通</button>
+        <button type="button" class="nav-btn" data-tab="view-split">🤝 面對面雙屏</button>
+        <button type="button" class="nav-btn" data-tab="view-phrases">⚡ 情境急救口語</button>
+        <button type="button" class="nav-btn" data-tab="view-history">⭐ 收藏與紀錄</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 py-4">
+    <!-- ======================================================================
+         分頁 1：即時雙向溝通 (Talk)
+         ====================================================================== -->
+    <section id="view-talk" class="tab-view active">
+      <!-- 語氣與輔助設定列 -->
+      <div class="card-surface p-3.5 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-bold" style="color: var(--text-muted);">口語風格：</span>
+            <button type="button" class="tone-chip active" data-tone="casual">😎 超道地口語</button>
+            <button type="button" class="tone-chip" data-tone="natural">🙂 自然禮貌</button>
+            <button type="button" class="tone-chip" data-tone="business">💼 職場商務／敬語</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="autoSpeakBtn" class="tone-chip active" title="翻譯完成後自動朗讀">🔊 自動朗讀：開</button>
+            <button type="button" id="speedToggleBtn" class="tone-chip" title="切換語速">🐢 語速：1.0x</button>
+          </div>
+        </div>
+
+        <!-- 文字快速輸入框（打字或語音轉文字皆在此即時顯示） -->
+        <div class="relative">
+          <textarea id="mainInput" rows="2" class="box-input w-full p-3 pr-20 text-sm sm:text-base resize-none"
+                    placeholder="直接打字，或點下方大麥克風開口說（支援中文、美語、日語自動偵測）..."></textarea>
+          <button type="button" id="clearInputBtn"
+                  class="hidden absolute top-2.5 right-14 text-xs px-2 py-1 rounded-lg font-bold"
+                  style="background: var(--bg-elevated); color: var(--text-muted);">清空</button>
+          <button type="button" id="sendTextBtn"
+                  class="ui-btn btn-gradient-teal absolute bottom-2.5 right-2.5 px-3.5 py-1.5 text-xs sm:text-sm">
+            翻譯 ↵
+          </button>
+        </div>
+
+        <!-- 翻譯方向快速切換提示 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px]" style="color: var(--text-muted);">
+          <div id="directionHint">方向：自動偵測（說中文 → 翻成道地美語；說美語 → 翻成流暢繁中）</div>
+          <button type="button" id="swapDirBtn" class="underline font-bold" style="color: var(--accent-teal);">切換手動方向</button>
+        </div>
+      </div>
+
+      <!-- 載入中狀態 -->
+      <div id="loadingBanner" class="hidden card-surface p-4 mb-4 flex items-center justify-center gap-3">
+        <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span>
+        <span class="text-sm font-bold" style="color: var(--accent-teal);">正在生成最道地母語口語與回譯校驗...</span>
+      </div>
+
+      <!-- 當前翻譯結果焦點卡片 -->
+      <div id="resultCard" class="hidden card-surface p-4 sm:p-5 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="resDirBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full"></span>
+            <span id="resToneBadge" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);"></span>
+            <span id="resEngineBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-amber-bg); color: var(--accent-amber);"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="resFavBtn" class="ui-btn text-xs px-2.5 py-1.5">☆ 收藏</button>
+            <button type="button" id="resCopyBtn" class="ui-btn text-xs px-2.5 py-1.5">📋 複製</button>
+            <button type="button" id="resFullscreenBtn" class="ui-btn btn-gradient-teal text-xs px-3 py-1.5">🔍 給對方看</button>
+          </div>
+        </div>
+
+        <!-- 原文 -->
+        <div class="text-xs mb-1" style="color: var(--text-muted);">原文：</div>
+        <div id="resSourceText" class="text-sm mb-3 pb-2.5 border-b" style="color: var(--text-secondary); border-color: var(--border-subtle);"></div>
+
+        <!-- 最道地主力翻譯 -->
+        <div class="mb-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-extrabold" style="color: var(--accent-teal);">✨ 最推薦道地說法</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="resFastSpeakBtn" class="ui-btn text-xs px-2.5 py-1">🔊 極速發音</button>
+              <button type="button" id="resAiSpeakBtn" class="ui-btn text-xs px-2.5 py-1" style="border-color: var(--accent-teal-border); color: var(--accent-teal);">🎙️ AI 母語真人聲</button>
+            </div>
+          </div>
+          <div id="resMainText" class="text-xl sm:text-2xl font-black leading-snug tracking-tight"></div>
+          <div id="resPronounce" class="text-xs sm:text-sm mt-1.5 font-mono" style="color: var(--accent-us);"></div>
+        </div>
+
+        <!-- 中文回譯校驗（防誤會神器） -->
+        <div class="box-elevated p-3 mb-3">
+          <div class="text-xs font-bold mb-0.5" style="color: var(--accent-amber);">🎯 精準回譯確認（這句話對方聽起來的真實語氣）</div>
+          <div id="resBackTrans" class="text-xs sm:text-sm" style="color: var(--text-primary);"></div>
+        </div>
+
+        <!-- 另一種語氣備選（禮貌版 / 口語版對照） -->
+        <div class="box-input p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex-1 min-w-[200px]">
+            <div id="resAltLabel" class="text-xs font-bold mb-0.5" style="color: var(--text-muted);">💼 替代語氣參考</div>
+            <div id="resAltText" class="text-sm sm:text-base font-bold"></div>
+            <div id="resAltPronounce" class="text-xs mt-0.5 font-mono" style="color: var(--text-muted);"></div>
+          </div>
+          <button type="button" id="resAltSpeakBtn" class="ui-btn text-xs px-2.5 py-1.5 shrink-0">🔊 唸這句</button>
+        </div>
+
+        <!-- 文化與用詞小提醒 -->
+        <div id="resNoteWrap" class="text-xs leading-relaxed px-1" style="color: var(--text-secondary);"></div>
+
+        <!-- 智慧推薦回覆（對方說完後，一鍵唸出最道地回應） -->
+        <div id="resRepliesSection" class="hidden mt-3 pt-3 border-t" style="border-color: var(--border-subtle);">
+          <div class="text-xs font-extrabold mb-2" style="color: var(--accent-teal);">⚡ 智慧建議回覆（點一下立刻幫你唸給對方聽）</div>
+          <div id="resRepliesWrap" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 對話氣泡流水紀錄（即時對話上下文） -->
+      <div class="mb-2 flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider m-0" style="color: var(--text-muted);">本次對話紀錄（點擊任一則可重新朗讀或放大）</h2>
+        <button type="button" id="clearSessionBtn" class="text-xs font-bold" style="color: var(--text-muted);">清除畫面</button>
+      </div>
+      <div id="conversationFeed" class="flex flex-col gap-2.5"></div>
+    </section>
+
+    <!-- ======================================================================
+         分頁 2：面對面雙屏分割模式（一邊中文、一邊美語／日語）
+         ====================================================================== -->
+    <section id="view-split" class="tab-view">
+      <div class="split-arena">
+        <!-- 上半部：對方視角（預設 180° 翻轉，平放桌面即可面對面看） -->
+        <div id="splitPartnerBox" class="split-half split-partner-flipped" style="border-color: var(--accent-us-border);">
+          <div class="flex items-center justify-between gap-2">
+            <span id="splitPartnerBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full" style="background: var(--accent-us-bg); color: var(--accent-us);">🇺🇸 對方語言區 (English)</span>
+            <button type="button" id="splitPartnerSpeakBtn" class="ui-btn text-xs px-3 py-1.5">🔊 朗讀</button>
+          </div>
+
+          <div class="my-3 text-center">
+            <div id="splitPartnerMain" class="text-2xl sm:text-3xl font-black leading-snug">Tap the mic below to speak</div>
+            <div id="splitPartnerSub" class="text-xs sm:text-sm font-mono mt-1.5" style="color: var(--accent-us);"></div>
+          </div>
+
+          <button type="button" id="splitPartnerMicBtn" class="ui-btn btn-gradient-us w-full py-3.5 text-sm sm:text-base">
+            🎙️ <span id="splitPartnerMicLabel">對方按此說話 (English)</span>
+          </button>
+        </div>
+
+        <!-- 中間控制條：翻轉開關與狀態 -->
+        <div class="flex items-center justify-between gap-2 px-1">
+          <button type="button" id="splitFlipToggleBtn" class="tone-chip active">🔄 對面畫面翻轉：開</button>
+          <span id="splitStatusText" class="text-xs font-bold" style="color: var(--text-muted);">平放手機於桌面即可雙向即時口譯</span>
+        </div>
+
+        <!-- 下半部：我的視角（繁體中文） -->
+        <div class="split-half" style="border-color: var(--accent-teal-border);">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full" style="background: var(--accent-teal-bg); color: var(--accent-teal);">🇹🇼 我的畫面 (繁體中文)</span>
+            <button type="button" id="splitMeSpeakBtn" class="ui-btn text-xs px-3 py-1.5">🔊 朗讀</button>
+          </div>
+
+          <div class="my-3 text-center">
+            <div id="splitMeMain" class="text-2xl sm:text-3xl font-black leading-snug">點下方麥克風直接說中文</div>
+            <div id="splitMeSub" class="text-xs sm:text-sm mt-1.5" style="color: var(--text-secondary);"></div>
+          </div>
+
+          <button type="button" id="splitMeMicBtn" class="ui-btn btn-gradient-teal w-full py-3.5 text-sm sm:text-base">
+            🎙️ <span id="splitMeMicLabel">我按此說中文</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         分頁 3：情境急救口語 (Quick Phrases)
+         ====================================================================== -->
+    <section id="view-phrases" class="tab-view">
+      <div class="card-surface p-4 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 id="phrasesHeading" class="text-base font-extrabold m-0">⚡ 美國人高頻超道地急救口語</h2>
+            <p class="text-xs m-0 mt-0.5" style="color: var(--text-muted);">不是死板教科書！點一下立刻發音、全螢幕給對方看</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-3" id="phraseCatChips">
+          <button type="button" class="tone-chip active" data-cat="all">全部情境</button>
+          <button type="button" class="tone-chip" data-cat="daily">🗣️ 日常破冰</button>
+          <button type="button" class="tone-chip" data-cat="food">🍔 餐廳點餐</button>
+          <button type="button" class="tone-chip" data-cat="shop">🛍️ 逛街購物</button>
+          <button type="button" class="tone-chip" data-cat="work">💼 職場溝通</button>
+          <button type="button" class="tone-chip" data-cat="help">🆘 聽不懂／急救</button>
+        </div>
+
+        <div id="phrasesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         分頁 3：收藏與歷史紀錄 (History & Favorites)
+         ====================================================================== -->
+    <section id="view-history" class="tab-view">
+      <div class="card-surface p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <button type="button" id="histTabAll" class="tone-chip active">全部歷史</button>
+            <button type="button" id="histTabFav" class="tone-chip">⭐ 只看收藏</button>
+          </div>
+          <button type="button" id="wipeHistoryBtn" class="ui-btn text-xs px-3 py-1.5" style="color: var(--accent-jp); border-color: var(--accent-jp-border);">🗑️ 清空紀錄</button>
+        </div>
+
+        <input type="text" id="histSearchInput" class="box-input w-full px-3 py-2 text-sm mb-3" placeholder="搜尋中文、英文或日文紀錄..." />
+        <div id="historyList" class="flex flex-col gap-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       底部固定雙向語音溝通列（單手大拇指一秒開講）
+       ======================================================================== -->
+  <div id="bottomTalkBar" class="floating-talk-bar">
+    <div class="max-w-4xl mx-auto grid grid-cols-2 gap-2.5">
+      <button type="button" id="micMeBtn" class="ui-btn btn-gradient-teal py-3.5 px-3 text-sm sm:text-base">
+        <span class="text-lg">🎙️</span>
+        <span id="micMeLabel">🇹🇼 我說中文</span>
+      </button>
+      <button type="button" id="micPartnerBtn" class="ui-btn btn-gradient-us py-3.5 px-3 text-sm sm:text-base">
+        <span class="text-lg">🎙️</span>
+        <span id="micPartnerLabel">🇺🇸 對方說英文</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       全螢幕「給對方看」卡片 Modal（支援 180° 翻轉平放桌面）
+       ======================================================================== -->
+  <div id="showModal" class="fullscreen-overlay" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-between gap-2">
+      <button type="button" id="showFlipBtn" class="ui-btn text-xs sm:text-sm px-3.5 py-2">🔄 翻轉 180°（對面看）</button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="showSpeakBtn" class="ui-btn btn-gradient-teal text-xs sm:text-sm px-3.5 py-2">🔊 朗讀</button>
+        <button type="button" id="showCloseBtn" class="ui-btn text-xs sm:text-sm px-3.5 py-2">✕ 關閉</button>
+      </div>
+    </div>
+
+    <div id="showContentWrap" class="flex-1 flex flex-col items-center justify-center text-center px-4">
+      <div id="showBigText" class="text-3xl sm:text-5xl font-black leading-tight tracking-tight mb-4 break-words max-w-3xl"></div>
+      <div id="showSubPronounce" class="text-base sm:text-xl font-mono text-sky-300 mb-4 max-w-2xl"></div>
+      <div id="showSubMeaning" class="text-sm sm:text-base text-slate-400 max-w-xl"></div>
+    </div>
+
+    <div class="text-center text-xs text-slate-500">TalkFlow US/JP｜面對面即時溝通模式</div>
+  </div>
+
+  <!-- Toast 通知與自訂確認視窗 -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <div id="confirmDialog" class="fixed inset-0 z-[98] hidden items-center justify-center p-4" style="background: rgba(5,9,18,0.75); backdrop-filter: blur(4px);">
+    <div class="card-surface p-5 max-w-sm w-full">
+      <h3 id="confirmTitle" class="text-base font-extrabold m-0 mb-2">確認</h3>
+      <p id="confirmDesc" class="text-sm m-0 mb-4" style="color: var(--text-secondary);"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="ui-btn text-xs px-3.5 py-2">取消</button>
+        <button type="button" id="confirmOkBtn" class="ui-btn btn-gradient-jp text-xs px-3.5 py-2">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 翻譯引擎、免額度備援與一鍵匯出網頁 Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-[96] hidden items-center justify-center p-4" style="background: rgba(5,9,18,0.78); backdrop-filter: blur(5px);">
+    <div class="card-surface p-5 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold m-0">⚙️ 翻譯引擎、免額度設定與網頁匯出</h3>
+        <button type="button" id="closeSettingsBtn" class="ui-btn text-xs px-2.5 py-1">✕</button>
+      </div>
+
+      <!-- 1. 雙引擎防斷線模式 -->
+      <div class="box-elevated p-3.5 mb-3">
+        <div class="text-xs font-extrabold mb-1.5" style="color: var(--accent-teal);">🚀 翻譯引擎策略（永不斷線防額度爆表）</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2" id="engineModeGroup">
+          <button type="button" class="tone-chip active" data-engine="auto">⚡ 智慧雙引擎</button>
+          <button type="button" class="tone-chip" data-engine="gemini">✨ 純 Gemini AI</button>
+          <button type="button" class="tone-chip" data-engine="free">🆓 免額度極速</button>
+        </div>
+        <p class="text-[11px] m-0 leading-relaxed" style="color: var(--text-muted);">
+          <strong>智慧雙引擎（推薦）</strong>：優先使用 Gemini AI 翻譯超道地口語＋上下文記憶；若遇額度限制、沒填 Key 或網路忙碌，會<strong>零感自動切換至免費無額度翻譯引擎</strong>，絕不中斷溝通！
+        </p>
+      </div>
+
+      <!-- 2. 自訂 Gemini API Key（匯出放到自己網站時選填） -->
+      <div class="box-elevated p-3.5 mb-3">
+        <label for="customKeyInput" class="block text-xs font-extrabold mb-1" style="color: var(--accent-us);">🔑 自訂 Gemini API Key（選填・僅存於你的瀏覽器）</label>
+        <input type="password" id="customKeyInput" class="box-input w-full px-3 py-2 text-xs mb-1.5" placeholder="在此介面免填即可用；放到自己網站時可貼上免費 AI Studio Key" />
+        <p class="text-[11px] m-0 leading-relaxed" style="color: var(--text-muted);">
+          放到 GitHub Pages / Netlify / 自己網站時：若想用最強 AI 口語，可至 Google AI Studio 申請免費 Key 貼上；<strong>完全不填也能靠「免額度極速引擎」直接免費翻譯！</strong>
+        </p>
+      </div>
+
+      <!-- 3. 一鍵匯出獨立網頁與資料備份 -->
+      <div class="box-elevated p-3.5 mb-4">
+        <div class="text-xs font-extrabold mb-2" style="color: var(--accent-amber);">🌐 匯出可上架的獨立網頁檔</div>
+        <div class="flex flex-col sm:flex-row gap-2 mb-2">
+          <button type="button" id="exportHtmlBtn" class="ui-btn btn-gradient-teal text-xs px-3.5 py-2.5 flex-1">📦 匯出獨立網頁 (index.html)</button>
+          <button type="button" id="exportJsonBtn" class="ui-btn text-xs px-3.5 py-2.5">💾 匯出收藏紀錄</button>
+        </div>
+        <p class="text-[11px] m-0 leading-relaxed" style="color: var(--text-muted);">
+          匯出的 <code>index.html</code> 為單一完整檔案，直接拖曳上傳到 <strong>Netlify Drop、GitHub Pages、Vercel</strong> 或存進手機瀏覽器即可永久使用！
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" id="saveSettingsBtn" class="ui-btn btn-gradient-teal text-xs px-4 py-2">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       核心應用程式邏輯（Gemini 3 Flash 結構化翻譯 + 免費備援引擎 + TTS + 匯出）
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'talkflow_us_jp_v1';
+      const apiKey = ""; // Canvas 執行環境自動注入，請維持空字串
+
+      /* ======================================================================
+         1. 精選美／日高頻「非教科書」道地口語急救資料庫
+         ====================================================================== */
+      const QUICK_PHRASES = {
+        us: [
+          { cat: 'daily', zh: '不好意思，請問一下...', target: "Excuse me, quick question—", pron: "eks-KYOOZ mee, kwik KWES-chun", note: "美國人問路或問店員最自然親切的開場白，比 May I ask you a question 自然十倍。" },
+          { cat: 'daily', zh: '沒關係／別在意！', target: "No worries at all!", pron: "noh WUR-eez at awl", note: "比 It's okay 更熱情友善，美式日常超高頻萬用回應。" },
+          { cat: 'food', zh: '我可以點一份這個嗎？（不要蔥／不要香菜）', target: "Could I get this one, no cilantro please?", pron: "kud eye get this wun, noh sih-LAHN-troh pleez", note: "美國點餐用 Could I get / Can I do 最道地，幾乎沒人說 I want to order。" },
+          { cat: 'food', zh: '不好意思，我們要結帳（可以分開結嗎？）', target: "Whenever you're ready, could we get the check? Can we split it?", pron: "wen-EV-er yoor RED-ee, kud wee get thuh chek", note: "加上 Whenever you're ready 非常體貼有禮貌，服務生會超喜歡你。" },
+          { cat: 'shop', zh: '我先隨便看看，謝謝！', target: "I'm just browsing for now, thanks!", pron: "eyem just BROW-zing for now, thanks", note: "進美國商店店員問 How are you doing? 時的完美救命句。" },
+          { cat: 'shop', zh: '這個有其他尺寸／全新的嗎？', target: "Do you happen to have this in a different size?", pron: "doo yoo HAP-un too hav this in uh DIF-runt syz", note: "Do you happen to have 是美式最禮貌又不生硬的詢問句型。" },
+          { cat: 'work', zh: '我確認一下，我們有對齊共識嗎？', target: "Just to make sure we're on the same page—", pron: "just too mayk shoor weer on thuh saym payj", note: "美國職場開會必備金句，用來覆述確認重點零失誤。" },
+          { cat: 'work', zh: '這個點很重要，等我一下讓我記下來。', target: "That's a great point—hold on, let me jot that down.", pron: "thats uh grayt poynt, hohld on, let mee jot that down", note: "jot down（隨手記下）非常口語自然，展現你的專業與重視。" },
+          { cat: 'help', zh: '抱歉我沒聽清楚，可以講慢一點嗎？', target: "Sorry, I didn't quite catch that. Could you slow down a bit?", pron: "SOR-ee, eye DID-unt kwyt kach that", note: "didn't quite catch that 比 I don't understand 禮貌且道地許多。" },
+          { cat: 'help', zh: '我英文還在進步中，謝謝你的耐心！', target: "My English is still a work in progress—thanks for being patient!", pron: "my ING-glish iz stil uh wurk in PROG-res", note: "幽默又大方，瞬間化解溝通緊張感。" }
+        ],
+        jp: [
+          { cat: 'daily', zh: '不好意思，請問一下...', target: "すみません、ちょっとお聞きしたいんですが…", pron: "Sumimasen, chotto okiki shitai n desu ga...", note: "日本街頭問路、問店員最自然有禮的萬用起手式。" },
+          { cat: 'daily', zh: '謝謝你，幫了大忙！', target: "ありがとうございます！すごく助かりました。", pron: "Arigatou gozaimasu! Sugoku tasukarimashita.", note: "「助かりました（幫了大忙）」是日本人聽到最開心的感謝詞。" },
+          { cat: 'food', zh: '不好意思，我們兩位，有位子嗎？', target: "すみません、2人なんですけど、空いてますか？", pron: "Sumimasen, futari nan desu kedo, aitemasu ka?", note: "進日本餐廳直接比 2 並說這句，超自然道地。" },
+          { cat: 'food', zh: '我要點這個，不要蔥（麻煩結帳）。', target: "これお願いします。ネギ抜きでできますか？", pron: "Kore onegaishimasu. Negi nuki de dekimasu ka?", note: "「〇〇抜きで（不要〇〇）」是日本點餐客製化神句；結帳說「お会計お願いします」。" },
+          { cat: 'shop', zh: '不好意思，這件可以試穿嗎？', target: "すみません、これ試着してもいいですか？", pron: "Sumimasen, kore shichaku shitemo ii desu ka?", note: "逛服飾店必備；只想看看可以說「ちょっと見ているだけです」。" },
+          { cat: 'shop', zh: '請問可以免稅／刷卡嗎？', target: "免税できますか？カードは使えますか？", pron: "Menzei dekimasu ka? Kaado wa tsukaemasu ka?", note: "日本購物最常用，簡短清晰，店員秒懂。" },
+          { cat: 'work', zh: '辛苦了！方便打擾您一分鐘確認一件事嗎？', target: "お疲れ様です！今、1分ほど確認よろしいでしょうか？", pron: "Otsukaresama desu! Ima, ippun hodo kakunin yoroshii deshou ka?", note: "日本職場黃金禮儀：先說「お疲れ様です」再告知所需時間。" },
+          { cat: 'work', zh: '我確認一下重點，這樣理解對嗎？', target: "念のため確認ですが、〇〇ということで合っていますか？", pron: "Nen no tame kakunin desu ga, ... to iu koto de atteimasu ka?", note: "「念のため（以防萬一確認一下）」展現細心，日本主管非常欣賞。" },
+          { cat: 'help', zh: '抱歉我不太懂日文，可以說慢一點嗎？', target: "すみません、日本語があまり分からなくて…もう少しゆっくりお願いできますか？", pron: "Sumimasen, Nihongo ga amari wakaranakute... mou sukoshi yukkuri onegai dekimasu ka?", note: "語氣柔和有禮，日本對方通常會立刻放慢速度並搭配手勢或漢字。" },
+          { cat: 'help', zh: '不好意思，這附近有車站／廁所嗎？', target: "すみません、この近くにトイレはありますか？", pron: "Sumimasen, kono chikaku ni toire wa arimasu ka?", note: "把「トイレ（廁所）」換成「駅（車站）」即可套用。" }
+        ]
+      };
+
+      /* ======================================================================
+         2. 狀態管理與 LocalStorage
+         ====================================================================== */
+      function getDefaultState() {
+        return {
+          theme: 'dark',
+          partner: 'us',       // 'us' | 'jp'
+          tone: 'casual',      // 'casual' | 'natural' | 'business'
+          autoSpeak: true,
+          rate: 1.0,           // 1.0 | 0.85
+          manualDir: 'auto',   // 'auto' | 'toPartner' | 'toZh'
+          engineMode: 'auto',  // 'auto' | 'gemini' | 'free'
+          customApiKey: '',    // 匯出後供使用者於本機保存自己的免費 Key
+          splitFlip: true,     // 面對面雙屏時，上半部是否 180° 翻轉
+          history: []          // 儲存所有翻譯卡片
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const p = JSON.parse(raw);
+          return { ...getDefaultState(), ...p, history: Array.isArray(p.history) ? p.history : [] };
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let sessionItems = []; // 本次畫面流水對話
+      let currentResult = null;
+      let histFilterMode = 'all';
+      let phraseCat = 'all';
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      /* ======================================================================
+         4. 雙引擎智慧翻譯核心：Gemini 3 Flash（上下文＋道地口語）+ 免額度備援引擎
+         ====================================================================== */
+      function detectDirection(text) {
+        if (state.manualDir !== 'auto') return state.manualDir;
+        const hasJpKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(text);
+        const hasCjk = /[\u4E00-\u9FFF]/.test(text);
+        const latinCount = (text.match(/[A-Za-z]/g) || []).length;
+
+        if (state.partner === 'jp' && hasJpKana) return 'toZh';
+        if (state.partner === 'us' && latinCount > text.replace(/\s/g, '').length * 0.55) return 'toZh';
+        if (hasCjk) return 'toPartner';
+        return 'toZh';
+      }
+
+      // 免額度、免 API Key 的極速免費備援翻譯引擎 (MyMemory)
+      async function translateWithFreeEngine(text, dir) {
+        const isJp = state.partner === 'jp';
+        const srcLang = dir === 'toZh' ? (isJp ? 'ja' : 'en') : 'zh-TW';
+        const tgtLang = dir === 'toZh' ? 'zh-TW' : (isJp ? 'ja' : 'en');
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${srcLang}|${tgtLang}`;
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`備援引擎連線失敗 (${res.status})`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (!translated) throw new Error('備援引擎未回傳翻譯結果');
+
+        return {
+          naturalTranslation: translated,
+          pronunciation: '',
+          backTranslation: dir === 'toZh' ? '（免額度極速模式直譯）' : `原文意涵：${text}`,
+          alternativeLabel: '備援模式說明',
+          alternativeTranslation: '目前使用免額度極速引擎，不消耗任何 AI 額度。',
+          alternativePronunciation: '',
+          culturalNote: '提示：如需道地美日口語潤飾、平假名讀音與文化解析，可於「⚙️ 匯出/引擎」切換回智慧雙引擎。',
+          quickReplies: []
+        };
+      }
+
+      async function translateWithGemini(rawText, forcedDir = null) {
+        const text = rawText.trim();
+        if (!text) return;
+
+        const dir = forcedDir || detectDirection(text);
+        const isJp = state.partner === 'jp';
+        const targetLangName = dir === 'toZh'
+          ? '繁體中文（台灣自然口語）'
+          : (isJp ? '日語（日本語）' : '美式英語（US English）');
+
+        const toneDescMap = {
+          casual: isJp
+            ? '超道地口語（タメ口或極自然的日常口語，像朋友或親切互動，拒絕死板教科書翻譯）'
+            : '超道地美式口語（像美國母語者在日常生活中自然脫口而出的說法，善用自然片語，拒絕中式英文）',
+          natural: isJp
+            ? '自然禮貌（標準丁寧語 です／ます，適合對店員、初次見面或一般社交，親切不僵硬）'
+            : '自然禮貌美語（友善、有禮貌但不古板，適合餐廳、購物、一般社交）',
+          business: isJp
+            ? '職場專業敬語（得體的尊敬語／謙讓語／商務表達，適合對日本長官、客戶與同事）'
+            : '美國職場專業口語（簡潔、自信、專業且好聽的美式商務溝通，非冗長公文體）'
+        };
+
+        // 注入最近 4 輪對話上下文，讓代名詞與追問翻譯更精準智能
+        const recentCtx = sessionItems.slice(0, 4).reverse().map((c, idx) =>
+          `[${idx + 1}] 原文: ${c.source} => 譯文: ${c.main}`
+        ).join('\n');
+
+        const systemPrompt = `你是世界頂尖的台灣繁體中文、美式英語 (US English) 與日語 (日本語) 同步口譯專家。
+你的任務是將使用者的話翻譯成「最精準、最快速可直接使用、最像當地母語者真實會說的口語」。
+核心規則：
+1. 目標語言：${targetLangName}。
+2. 指定語氣風格：${toneDescMap[state.tone]}。
+3. 絕不可生硬逐字直譯；請結合對話上下文理解代名詞、語氣詞、潛台詞與俚語。
+4. 若翻成日語：pronunciation 欄位請提供「平假名讀音 ＋ 羅馬拼音（Romaji）」。
+5. 若翻成美語：pronunciation 欄位請提供「易懂的連音／重音提示」。
+6. 若翻成繁體中文：pronunciation 欄位留空字串，culturalNote 請拆解對方這句英文／日文的「真實語氣、俚語含義或潛台詞」，幫台灣使用者完全聽懂對方弦外之音！
+7. backTranslation 請用道地台灣繁體中文說明「這句翻譯說出口後，對方實際感受到的意思與語氣」，方便使用者確認零誤差。
+8. alternativeTranslation 提供另一種實用語氣（若主翻譯是口語，此欄給較禮貌／商務版；若主翻譯是商務／禮貌，此欄給輕鬆口語版）。
+9. quickReplies：請提供 2 到 3 個「下一句最自然可能會接的話」作為一鍵回覆建議（每項包含 zh 繁中意思，以及 target 對應的${isJp ? '道地日語' : '道地美語'}說法）。`;
+
+        const userPrompt = recentCtx
+          ? `【最近對話上下文】\n${recentCtx}\n\n【請翻譯這句最新發言】\n${text}`
+          : `請翻譯這句話：\n${text}`;
+
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                naturalTranslation: { type: "STRING" },
+                pronunciation: { type: "STRING" },
+                backTranslation: { type: "STRING" },
+                alternativeLabel: { type: "STRING" },
+                alternativeTranslation: { type: "STRING" },
+                alternativePronunciation: { type: "STRING" },
+                culturalNote: { type: "STRING" },
+                quickReplies: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      zh: { type: "STRING" },
+                      target: { type: "STRING" }
+                    },
+                    required: ["zh", "target"]
+                  }
+                }
+              },
+              required: [
+                "naturalTranslation",
+                "pronunciation",
+                "backTranslation",
+                "alternativeLabel",
+                "alternativeTranslation",
+                "culturalNote",
+                "quickReplies"
+              ]
+            }
+          }
+        };
+
+        const activeKey = (state.customApiKey || '').trim() || apiKey;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+
+        setLoading(true);
+        document.getElementById('splitStatusText').textContent = '⏳ 翻譯中...';
+        try {
+          let parsed = null;
+          let usedEngine = 'gemini';
+
+          if (state.engineMode === 'free') {
+            parsed = await translateWithFreeEngine(text, dir);
+            usedEngine = 'free';
+          } else {
+            try {
+              const result = await fetchWithRetry(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              }, state.engineMode === 'auto' ? 1 : 3);
+              const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (!rawJson) throw new Error('模型未回傳翻譯內容');
+              parsed = JSON.parse(rawJson);
+            } catch (aiErr) {
+              if (state.engineMode === 'auto') {
+                showToast('AI 暫時忙碌或達額度上限，已自動切換免額度極速引擎！', 'warn');
+                parsed = await translateWithFreeEngine(text, dir);
+                usedEngine = 'free';
+              } else {
+                throw aiErr;
+              }
+            }
+          }
+
+          const item = {
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            date: new Date().toISOString(),
+            partner: state.partner,
+            dir, // 'toPartner' | 'toZh'
+            tone: state.tone,
+            engine: usedEngine,
+            source: text,
+            main: parsed.naturalTranslation,
+            pron: parsed.pronunciation || '',
+            back: parsed.backTranslation || '',
+            altLabel: parsed.alternativeLabel || '替代語氣參考',
+            alt: parsed.alternativeTranslation || '',
+            altPron: parsed.alternativePronunciation || '',
+            note: parsed.culturalNote || '',
+            quickReplies: Array.isArray(parsed.quickReplies) ? parsed.quickReplies : [],
+            fav: false
+          };
+
+          currentResult = item;
+          sessionItems.unshift(item);
+          state.history.unshift(item);
+          if (state.history.length > 150) state.history = state.history.slice(0, 150);
+          saveState();
+
+          renderResultCard(item);
+          renderSplitResult(item);
+          renderConversationFeed();
+
+          // 若開啟自動朗讀，立即用極速引擎唸出翻譯結果
+          if (state.autoSpeak) {
+            const speakLang = dir === 'toZh' ? 'zh-TW' : (state.partner === 'jp' ? 'ja-JP' : 'en-US');
+            speakFast(item.main, speakLang);
+          }
+        } catch (err) {
+          showToast(`翻譯失敗：${err.message || '請檢查網路連線後重試'}`, 'warn');
+        } finally {
+          setLoading(false);
+          document.getElementById('splitStatusText').textContent = '平放手機於桌面即可雙向即時口譯';
+        }
+      }
+
+      /* ======================================================================
+         4. Gemini 3 Flash 結構化口語翻譯引擎
+         ====================================================================== */
+      function detectDirection(text) {
+        if (state.manualDir !== 'auto') return state.manualDir;
+        const hasJpKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(text);
+        const hasCjk = /[\u4E00-\u9FFF]/.test(text);
+        const latinCount = (text.match(/[A-Za-z]/g) || []).length;
+
+        if (state.partner === 'jp' && hasJpKana) return 'toZh';
+        if (state.partner === 'us' && latinCount > text.replace(/\s/g, '').length * 0.55) return 'toZh';
+        if (hasCjk) return 'toPartner';
+        return 'toZh';
+      }
+
+      async function translateWithGemini(rawText, forcedDir = null) {
+        const text = rawText.trim();
+        if (!text) return;
+
+        const dir = forcedDir || detectDirection(text);
+        const isJp = state.partner === 'jp';
+        const targetLangName = dir === 'toZh'
+          ? '繁體中文（台灣自然口語）'
+          : (isJp ? '日語（日本語）' : '美式英語（US English）');
+
+        const toneDescMap = {
+          casual: isJp
+            ? '超道地口語（タメ口或極自然的日常口語，像朋友或親切互動，拒絕死板教科書翻譯）'
+            : '超道地美式口語（像美國母語者在日常生活中自然脫口而出的說法，善用自然片語，拒絕中式英文）',
+          natural: isJp
+            ? '自然禮貌（標準丁寧語 です／ます，適合對店員、初次見面或一般社交，親切不僵硬）'
+            : '自然禮貌美語（友善、有禮貌但不古板，適合餐廳、購物、一般社交）',
+          business: isJp
+            ? '職場專業敬語（得體的尊敬語／謙讓語／商務表達，適合對日本長官、客戶與同事）'
+            : '美國職場專業口語（簡潔、自信、專業且好聽的美式商務溝通，非冗長公文體）'
+        };
+
+        const systemPrompt = `你是世界頂尖的台灣繁體中文、美式英語 (US English) 與日語 (日本語) 同步口譯專家。
+你的任務是將使用者的話翻譯成「最精準、最快速可直接使用、最像當地母語者真實會說的口語」。
+核心規則：
+1. 目標語言：${targetLangName}。
+2. 指定語氣風格：${toneDescMap[state.tone]}。
+3. 絕不可生硬逐字直譯；若原文有語氣詞、潛台詞、俚語或文化脈絡，務必意譯到位。
+4. 若翻成日語：pronunciation 欄位請提供「平假名讀音 ＋ 羅馬拼音（Romaji）」。
+5. 若翻成美語：pronunciation 欄位請提供「易懂的連音／重音提示」。
+6. 若翻成繁體中文：pronunciation 欄位留空字串，culturalNote 請拆解對方這句英文／日文的「真實語氣、俚語含義或潛台詞」，幫台灣使用者完全聽懂對方弦外之音！
+7. backTranslation 請用道地台灣繁體中文說明「這句翻譯說出口後，對方實際感受到的意思與語氣」，方便使用者確認零誤差。
+8. alternativeTranslation 提供另一種實用語氣（若主翻譯是口語，此欄給較禮貌／商務版；若主翻譯是商務／禮貌，此欄給輕鬆口語版）。`;
+
+        const payload = {
+          contents: [{ parts: [{ text: `請翻譯這句話：\n${text}` }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                naturalTranslation: { type: "STRING" },
+                pronunciation: { type: "STRING" },
+                backTranslation: { type: "STRING" },
+                alternativeLabel: { type: "STRING" },
+                alternativeTranslation: { type: "STRING" },
+                alternativePronunciation: { type: "STRING" },
+                culturalNote: { type: "STRING" }
+              },
+              required: [
+                "naturalTranslation",
+                "pronunciation",
+                "backTranslation",
+                "alternativeLabel",
+                "alternativeTranslation",
+                "culturalNote"
+              ]
+            }
+          }
+        };
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        setLoading(true);
+        try {
+          const result = await fetchWithRetry(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('模型未回傳翻譯內容');
+          const parsed = JSON.parse(rawJson);
+
+          const item = {
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            date: new Date().toISOString(),
+            partner: state.partner,
+            dir, // 'toPartner' | 'toZh'
+            tone: state.tone,
+            source: text,
+            main: parsed.naturalTranslation,
+            pron: parsed.pronunciation || '',
+            back: parsed.backTranslation || '',
+            altLabel: parsed.alternativeLabel || '替代語氣參考',
+            alt: parsed.alternativeTranslation || '',
+            altPron: parsed.alternativePronunciation || '',
+            note: parsed.culturalNote || '',
+            fav: false
+          };
+
+          currentResult = item;
+          sessionItems.unshift(item);
+          state.history.unshift(item);
+          if (state.history.length > 150) state.history = state.history.slice(0, 150);
+          saveState();
+
+          renderResultCard(item);
+          renderConversationFeed();
+
+          // 若開啟自動朗讀，立即用極速引擎唸出翻譯結果
+          if (state.autoSpeak) {
+            const speakLang = dir === 'toZh' ? 'zh-TW' : (state.partner === 'jp' ? 'ja-JP' : 'en-US');
+            speakFast(item.main, speakLang);
+          }
+        } catch (err) {
+          showToast(`翻譯失敗：${err.message || '請檢查網路連線後重試'}`, 'warn');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function setLoading(isLoad) {
+        document.getElementById('loadingBanner').classList.toggle('hidden', !isLoad);
+        document.getElementById('sendTextBtn').disabled = isLoad;
+      }
+
+      /* ======================================================================
+         5. 雙語音播放引擎：1. 零延遲極速發音 (Web Speech) + 2. AI 母語真人聲 (Gemini TTS)
+         ====================================================================== */
+      function speakFast(text, langCode) {
+        if (!text) return;
+        try {
+          if (!('speechSynthesis' in window)) {
+            showToast('此瀏覽器不支援即時朗讀，請點「AI 母語真人聲」', 'warn');
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = langCode;
+          u.rate = state.rate || 1.0;
+
+          // 盡量挑選高品質母語語音
+          const voices = window.speechSynthesis.getVoices();
+          const matched = voices.find(v => v.lang.replace('_', '-').toLowerCase() === langCode.toLowerCase())
+            || voices.find(v => v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
+          if (matched) u.voice = matched;
+
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          showToast('朗讀發生錯誤，可改用 AI 母語真人聲', 'warn');
+        }
+      }
+
+      // PCM16 轉 WAV Blob 工具（供 Gemini TTS 播放）
+      function base64ToArrayBuffer(base64) {
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function pcmToWav(pcm16, sampleRate) {
+        const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcm16.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcm16.length * 2, true);
+        let offset = 44;
+        for (let i = 0; i < pcm16.length; i++, offset += 2) view.setInt16(offset, pcm16[i], true);
+        return new Blob([view], { type: 'audio/wav' });
+      }
+
+      let activeAudioEl = null;
+      async function speakAiNative(text, langCode, btnEl) {
+        if (!text) return;
+        const origText = btnEl ? btnEl.textContent : '';
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ 生成母語聲...'; }
+
+        try {
+          const voiceName = langCode === 'ja-JP' ? 'Aoede' : (langCode === 'en-US' ? 'Zephyr' : 'Kore');
+          const styleHint = state.rate < 1.0 ? 'Say clearly and slightly slowly in a natural conversational tone:' : 'Say naturally like a native speaker:';
+          const payload = {
+            contents: [{ parts: [{ text: `${styleHint} ${text}` }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+            },
+            model: "gemini-2.5-flash-preview-tts"
+          };
+
+          const activeKey = (state.customApiKey || '').trim() || apiKey;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${activeKey}`;
+          const res = await fetchWithRetry(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, 2);
+
+          const part = res?.candidates?.[0]?.content?.parts?.[0];
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+          if (!audioData) throw new Error('無音訊資料');
+
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const pcm16 = new Int16Array(base64ToArrayBuffer(audioData));
+          const wavBlob = pcmToWav(pcm16, sampleRate);
+          const audioUrl = URL.createObjectURL(wavBlob);
+
+          if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+          activeAudioEl = new Audio(audioUrl);
+          activeAudioEl.onended = () => URL.revokeObjectURL(audioUrl);
+          await activeAudioEl.play();
+        } catch (err) {
+          showToast('AI 語音暫時忙碌，已自動切換極速朗讀！', 'warn');
+          speakFast(text, langCode);
+        } finally {
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+        }
+      }
+
+      /* ======================================================================
+         6. 雙向語音輸入辨識 (Web Speech API — 單手點一下開講)
+         ====================================================================== */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let recordingRole = null; // 'me' | 'partner' | null
+
+      function stopRecording() {
+        if (recognition) { try { recognition.stop(); } catch (e) {} }
+        recordingRole = null;
+        updateMicButtonsUI();
+      }
+
+      function updateMicButtonsUI() {
+        const meBtn = document.getElementById('micMeBtn');
+        const pBtn = document.getElementById('micPartnerBtn');
+        const sMeBtn = document.getElementById('splitMeMicBtn');
+        const sPBtn = document.getElementById('splitPartnerMicBtn');
+        const isJp = state.partner === 'jp';
+
+        meBtn.classList.toggle('mic-recording', recordingRole === 'me');
+        pBtn.classList.toggle('mic-recording', recordingRole === 'partner');
+        sMeBtn.classList.toggle('mic-recording', recordingRole === 'me');
+        sPBtn.classList.toggle('mic-recording', recordingRole === 'partner');
+
+        document.getElementById('micMeLabel').textContent = recordingRole === 'me' ? '聆聽中文中... (點停止)' : '🇹🇼 我說中文';
+        document.getElementById('micPartnerLabel').textContent = recordingRole === 'partner'
+          ? (isJp ? '聆聽日語中... (點停止)' : '聆聽美語中... (點停止)')
+          : (isJp ? '🇯🇵 對方說日文' : '🇺🇸 對方說英文');
+
+        document.getElementById('splitMeMicLabel').textContent = recordingRole === 'me' ? '聆聽中文中... (點停止)' : '我按此說中文';
+        document.getElementById('splitPartnerMicLabel').textContent = recordingRole === 'partner'
+          ? (isJp ? '聞いています... (停止)' : 'Listening... (Tap to stop)')
+          : (isJp ? '相手が話す (日本語)' : 'Partner tap to speak (English)');
+
+        pBtn.classList.remove('btn-gradient-us', 'btn-gradient-jp');
+        pBtn.classList.add(isJp ? 'btn-gradient-jp' : 'btn-gradient-us');
+        sPBtn.classList.remove('btn-gradient-us', 'btn-gradient-jp');
+        sPBtn.classList.add(isJp ? 'btn-gradient-jp' : 'btn-gradient-us');
+      }
+
+      function startVoiceInput(role) {
+        if (!SpeechRec) {
+          showToast('此瀏覽器不支援網頁麥克風，請點上方輸入框用手機鍵盤語音輸入！', 'warn');
+          document.getElementById('mainInput').focus();
+          return;
+        }
+        if (recordingRole === role) { stopRecording(); return; }
+        if (recordingRole) stopRecording();
+
+        // 先停止正在播放的語音避免收音干擾
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+        const rec = new SpeechRec();
+        recognition = rec;
+        recordingRole = role;
+        rec.lang = role === 'me' ? 'zh-TW' : (state.partner === 'jp' ? 'ja-JP' : 'en-US');
+        rec.interimResults = true;
+        rec.continuous = false;
+
+        let finalTranscript = '';
+        const inputEl = document.getElementById('mainInput');
+        inputEl.value = '';
+        updateMicButtonsUI();
+
+        rec.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += t;
+            else interim += t;
+          }
+          inputEl.value = finalTranscript || interim;
+          document.getElementById('clearInputBtn').classList.toggle('hidden', !inputEl.value);
+        };
+
+        rec.onerror = (e) => {
+          if (e.error === 'not-allowed') showToast('請允許瀏覽器使用麥克風權限！', 'warn');
+          else if (e.error !== 'aborted') showToast('沒聽到聲音，請再說一次。', 'warn');
+          stopRecording();
+        };
+
+        rec.onend = () => {
+          const spokenText = (finalTranscript || inputEl.value).trim();
+          const dir = role === 'me' ? 'toPartner' : 'toZh';
+          recordingRole = null;
+          updateMicButtonsUI();
+          if (spokenText) translateWithGemini(spokenText, dir);
+        };
+
+        try {
+          rec.start();
+        } catch (e) {
+          stopRecording();
+        }
+      }
+
+      document.getElementById('micMeBtn').addEventListener('click', () => startVoiceInput('me'));
+      document.getElementById('micPartnerBtn').addEventListener('click', () => startVoiceInput('partner'));
+      document.getElementById('splitMeMicBtn').addEventListener('click', () => startVoiceInput('me'));
+      document.getElementById('splitPartnerMicBtn').addEventListener('click', () => startVoiceInput('partner'));
+
+      /* ======================================================================
+         7. 介面渲染：翻譯卡片、面對面雙屏、對話流水、情境急救、收藏歷史
+         ====================================================================== */
+      const TONE_NAMES = { casual: '😎 超道地口語', natural: '🙂 自然禮貌', business: '💼 職場商務／敬語' };
+
+      function renderSplitResult(item) {
+        if (!item) return;
+        const isMeSpeaking = item.dir === 'toPartner';
+        if (isMeSpeaking) {
+          document.getElementById('splitMeMain').textContent = item.source;
+          document.getElementById('splitMeSub').textContent = item.back || '';
+          document.getElementById('splitPartnerMain').textContent = item.main;
+          document.getElementById('splitPartnerSub').textContent = item.pron || '';
+        } else {
+          document.getElementById('splitPartnerMain').textContent = item.source;
+          document.getElementById('splitPartnerSub').textContent = '';
+          document.getElementById('splitMeMain').textContent = item.main;
+          document.getElementById('splitMeSub').textContent = item.note || '';
+        }
+      }
+
+      function renderResultCard(item) {
+        if (!item) return;
+        const card = document.getElementById('resultCard');
+        card.classList.remove('hidden');
+
+        const isJp = item.partner === 'jp';
+        const badge = document.getElementById('resDirBadge');
+        if (item.dir === 'toPartner') {
+          badge.textContent = isJp ? '🇹🇼 中文 → 🇯🇵 日語' : '🇹🇼 中文 → 🇺🇸 美語';
+          badge.style.background = isJp ? 'var(--accent-jp-bg)' : 'var(--accent-us-bg)';
+          badge.style.color = isJp ? 'var(--accent-jp)' : 'var(--accent-us)';
+        } else {
+          badge.textContent = isJp ? '🇯🇵 日語 → 🇹🇼 繁中' : '🇺🇸 美語 → 🇹🇼 繁中';
+          badge.style.background = 'var(--accent-teal-bg)';
+          badge.style.color = 'var(--accent-teal)';
+        }
+
+        document.getElementById('resToneBadge').textContent = TONE_NAMES[item.tone] || item.tone;
+        const engBadge = document.getElementById('resEngineBadge');
+        engBadge.textContent = item.engine === 'free' ? '🆓 免額度極速引擎' : '✨ Gemini AI 智慧口譯';
+        document.getElementById('resFavBtn').textContent = item.fav ? '⭐ 已收藏' : '☆ 收藏';
+        document.getElementById('resSourceText').textContent = item.source;
+        document.getElementById('resMainText').textContent = item.main;
+        document.getElementById('resPronounce').textContent = item.pron;
+        document.getElementById('resPronounce').classList.toggle('hidden', !item.pron);
+        document.getElementById('resBackTrans').textContent = item.back;
+        document.getElementById('resAltLabel').textContent = `🔄 ${item.altLabel}`;
+        document.getElementById('resAltText').textContent = item.alt;
+        document.getElementById('resAltPronounce').textContent = item.altPron || '';
+        document.getElementById('resNoteWrap').innerHTML = item.note
+          ? `<strong style="color:var(--accent-teal);">💡 口語與文化筆記：</strong>${esc(item.note)}`
+          : '';
+
+        // 渲染智慧推薦回覆按鈕
+        const repSec = document.getElementById('resRepliesSection');
+        const repWrap = document.getElementById('resRepliesWrap');
+        if (item.quickReplies && item.quickReplies.length) {
+          repSec.classList.remove('hidden');
+          repWrap.innerHTML = item.quickReplies.map((r, idx) => `
+            <button type="button" class="reply-chip" data-reply-idx="${idx}">
+              <div class="text-[11px]" style="color: var(--text-muted);">${esc(r.zh)}</div>
+              <div class="text-xs sm:text-sm font-extrabold">🔊 ${esc(r.target)}</div>
+            </button>
+          `).join('');
+        } else {
+          repSec.classList.add('hidden');
+          repWrap.innerHTML = '';
+        }
+      }
+
+      document.getElementById('resRepliesWrap').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-reply-idx]');
+        if (!btn || !currentResult || !currentResult.quickReplies) return;
+        const rep = currentResult.quickReplies[Number(btn.dataset.replyIdx)];
+        if (!rep) return;
+        const lang = currentResult.partner === 'jp' ? 'ja-JP' : 'en-US';
+        speakFast(rep.target, lang);
+        showToast(`正在唸出回覆：${rep.zh}`);
+      });
+
+      document.getElementById('splitPartnerSpeakBtn').addEventListener('click', () => {
+        const txt = document.getElementById('splitPartnerMain').textContent;
+        speakFast(txt, state.partner === 'jp' ? 'ja-JP' : 'en-US');
+      });
+      document.getElementById('splitMeSpeakBtn').addEventListener('click', () => {
+        const txt = document.getElementById('splitMeMain').textContent;
+        speakFast(txt, 'zh-TW');
+      });
+      document.getElementById('splitFlipToggleBtn').addEventListener('click', () => {
+        state.splitFlip = !state.splitFlip;
+        saveState();
+        applySplitFlipUI();
+      });
+      function applySplitFlipUI() {
+        document.getElementById('splitPartnerBox').classList.toggle('split-partner-flipped', state.splitFlip);
+        const btn = document.getElementById('splitFlipToggleBtn');
+        btn.classList.toggle('active', state.splitFlip);
+        btn.textContent = state.splitFlip ? '🔄 對面畫面翻轉：開' : '🔄 對面畫面翻轉：關';
+      }
+
+        document.getElementById('resToneBadge').textContent = TONE_NAMES[item.tone] || item.tone;
+        document.getElementById('resFavBtn').textContent = item.fav ? '⭐ 已收藏' : '☆ 收藏';
+        document.getElementById('resSourceText').textContent = item.source;
+        document.getElementById('resMainText').textContent = item.main;
+        document.getElementById('resPronounce').textContent = item.pron;
+        document.getElementById('resPronounce').classList.toggle('hidden', !item.pron);
+        document.getElementById('resBackTrans').textContent = item.back;
+        document.getElementById('resAltLabel').textContent = `🔄 ${item.altLabel}`;
+        document.getElementById('resAltText').textContent = item.alt;
+        document.getElementById('resAltPronounce').textContent = item.altPron || '';
+        document.getElementById('resNoteWrap').innerHTML = item.note
+          ? `<strong style="color:var(--accent-teal);">💡 口語與文化筆記：</strong>${esc(item.note)}`
+          : '';
+      }
+
+      function renderConversationFeed() {
+        const wrap = document.getElementById('conversationFeed');
+        if (!sessionItems.length) {
+          wrap.innerHTML = `
+            <div class="box-elevated p-6 text-center text-xs sm:text-sm" style="color: var(--text-muted);">
+              點下方 <strong>「🇹🇼 我說中文」</strong> 或 <strong>「${state.partner === 'jp' ? '🇯🇵 對方說日文' : '🇺🇸 對方說英文'}」</strong>，一秒開始自然雙向對話！
+            </div>`;
+          return;
+        }
+        wrap.innerHTML = sessionItems.map(it => {
+          const isMe = it.dir === 'toPartner';
+          const flag = it.partner === 'jp' ? '🇯🇵' : '🇺🇸';
+          return `
+            <div class="card-surface p-3.5 cursor-pointer hover:brightness-105 transition-all" data-feed-id="${it.id}"
+                 style="border-left: 4px solid ${isMe ? 'var(--accent-teal)' : (it.partner === 'jp' ? 'var(--accent-jp)' : 'var(--accent-us)')};">
+              <div class="flex items-center justify-between gap-2 text-[11px] mb-1" style="color: var(--text-muted);">
+                <span>${isMe ? `🇹🇼 我 → ${flag}` : `${flag} 對方 → 🇹🇼`}</span>
+                <span>${new Date(it.date).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <div class="text-xs mb-1" style="color: var(--text-secondary);">${esc(it.source)}</div>
+              <div class="text-base font-extrabold">${esc(it.main)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('conversationFeed').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-feed-id]');
+        if (!card) return;
+        const found = sessionItems.find(x => x.id === card.dataset.feedId);
+        if (found) {
+          currentResult = found;
+          renderResultCard(found);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      // 結果卡片動作按鈕
+      document.getElementById('resFastSpeakBtn').addEventListener('click', () => {
+        if (!currentResult) return;
+        const lang = currentResult.dir === 'toZh' ? 'zh-TW' : (currentResult.partner === 'jp' ? 'ja-JP' : 'en-US');
+        speakFast(currentResult.main, lang);
+      });
+      document.getElementById('resAiSpeakBtn').addEventListener('click', (e) => {
+        if (!currentResult) return;
+        const lang = currentResult.dir === 'toZh' ? 'zh-TW' : (currentResult.partner === 'jp' ? 'ja-JP' : 'en-US');
+        speakAiNative(currentResult.main, lang, e.currentTarget);
+      });
+      document.getElementById('resAltSpeakBtn').addEventListener('click', () => {
+        if (!currentResult || !currentResult.alt) return;
+        const lang = currentResult.dir === 'toZh' ? 'zh-TW' : (currentResult.partner === 'jp' ? 'ja-JP' : 'en-US');
+        speakFast(currentResult.alt, lang);
+      });
+      document.getElementById('resCopyBtn').addEventListener('click', () => {
+        if (currentResult) copyText(currentResult.main, '已複製翻譯內容！');
+      });
+      document.getElementById('resFavBtn').addEventListener('click', () => {
+        if (!currentResult) return;
+        currentResult.fav = !currentResult.fav;
+        const inHist = state.history.find(x => x.id === currentResult.id);
+        if (inHist) inHist.fav = currentResult.fav;
+        saveState();
+        renderResultCard(currentResult);
+        showToast(currentResult.fav ? '已加入常用收藏 ⭐' : '已取消收藏');
+      });
+
+      // 全螢幕「給對方看」Modal
+      let showModalData = { text: '', pron: '', meaning: '', lang: 'en-US' };
+      function openShowModal(text, pron, meaning, lang) {
+        showModalData = { text, pron, meaning, lang };
+        document.getElementById('showBigText').textContent = text;
+        document.getElementById('showSubPronounce').textContent = pron || '';
+        document.getElementById('showSubMeaning').textContent = meaning || '';
+        document.getElementById('showContentWrap').classList.remove('flip-180');
+        document.getElementById('showModal').classList.add('open');
+      }
+      document.getElementById('resFullscreenBtn').addEventListener('click', () => {
+        if (!currentResult) return;
+        const lang = currentResult.dir === 'toZh' ? 'zh-TW' : (currentResult.partner === 'jp' ? 'ja-JP' : 'en-US');
+        openShowModal(currentResult.main, currentResult.pron, currentResult.source, lang);
+      });
+      document.getElementById('showFlipBtn').addEventListener('click', () => {
+        document.getElementById('showContentWrap').classList.toggle('flip-180');
+      });
+      document.getElementById('showSpeakBtn').addEventListener('click', () => {
+        speakFast(showModalData.text, showModalData.lang);
+      });
+      document.getElementById('showCloseBtn').addEventListener('click', () => {
+        document.getElementById('showModal').classList.remove('open');
+      });
+
+      // 情境急救口語渲染
+      function renderPhrases() {
+        const isJp = state.partner === 'jp';
+        document.getElementById('phrasesHeading').textContent = isJp
+          ? '⚡ 日本人高頻超道地急救口語 (🇯🇵)'
+          : '⚡ 美國人高頻超道地急救口語 (🇺🇸)';
+        const list = QUICK_PHRASES[state.partner].filter(p => phraseCat === 'all' || p.cat === phraseCat);
+        const lang = isJp ? 'ja-JP' : 'en-US';
+
+        document.getElementById('phrasesGrid').innerHTML = list.map((p, i) => `
+          <div class="box-elevated p-3.5 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold mb-1" style="color: var(--text-muted);">${esc(p.zh)}</div>
+              <div class="text-base font-black leading-snug mb-1">${esc(p.target)}</div>
+              <div class="text-xs font-mono mb-1.5" style="color: var(--accent-us);">${esc(p.pron)}</div>
+              <div class="text-xs leading-relaxed" style="color: var(--text-secondary);">💡 ${esc(p.note)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <button type="button" class="ui-btn text-xs px-2.5 py-1.5 flex-1" data-ph-speak="${i}">🔊 發音</button>
+              <button type="button" class="ui-btn btn-gradient-teal text-xs px-2.5 py-1.5 flex-1" data-ph-show="${i}">🔍 給對方看</button>
+              <button type="button" class="ui-btn text-xs px-2.5 py-1.5" data-ph-copy="${i}">📋</button>
+            </div>
+          </div>
+        `).join('');
+
+        // 綁定卡片事件
+        document.getElementById('phrasesGrid').onclick = (e) => {
+          const sp = e.target.dataset.phSpeak;
+          const sh = e.target.dataset.phShow;
+          const cp = e.target.dataset.phCopy;
+          if (sp !== undefined) speakFast(list[Number(sp)].target, lang);
+          else if (sh !== undefined) {
+            const item = list[Number(sh)];
+            openShowModal(item.target, item.pron, item.zh, lang);
+          } else if (cp !== undefined) copyText(list[Number(cp)].target, '已複製這句口語！');
+        };
+      }
+
+      document.getElementById('phraseCatChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tone-chip'); if (!btn) return;
+        phraseCat = btn.dataset.cat;
+        document.querySelectorAll('#phraseCatChips .tone-chip').forEach(c => c.classList.toggle('active', c === btn));
+        renderPhrases();
+      });
+
+      // 收藏與歷史紀錄渲染
+      function renderHistory() {
+        const kw = document.getElementById('histSearchInput').value.trim().toLowerCase();
+        const list = state.history.filter(it => {
+          const okF = histFilterMode === 'all' || it.fav;
+          const okK = !kw || `${it.source} ${it.main} ${it.back} ${it.note}`.toLowerCase().includes(kw);
+          return okF && okK;
+        });
+
+        const wrap = document.getElementById('historyList');
+        if (!list.length) {
+          wrap.innerHTML = `<div class="box-elevated p-6 text-center text-xs" style="color: var(--text-muted);">目前沒有符合的翻譯紀錄。</div>`;
+          return;
+        }
+        wrap.innerHTML = list.map(it => {
+          const flag = it.partner === 'jp' ? '🇯🇵' : '🇺🇸';
+          return `
+            <div class="box-elevated p-3.5" data-hid="${it.id}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold" style="color: var(--text-muted);">${it.dir === 'toPartner' ? `🇹🇼→${flag}` : `${flag}→🇹🇼`}・${TONE_NAMES[it.tone] || ''}</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="ui-btn text-xs px-2 py-1" data-ha="speak">🔊</button>
+                  <button type="button" class="ui-btn text-xs px-2 py-1" data-ha="show">🔍</button>
+                  <button type="button" class="ui-btn text-xs px-2 py-1" data-ha="fav">${it.fav ? '⭐' : '☆'}</button>
+                  <button type="button" class="ui-btn text-xs px-2 py-1" data-ha="del" style="color:var(--accent-jp);">✕</button>
+                </div>
+              </div>
+              <div class="text-xs mb-0.5" style="color: var(--text-secondary);">${esc(it.source)}</div>
+              <div class="text-base font-extrabold">${esc(it.main)}</div>
+              ${it.pron ? `<div class="text-xs font-mono mt-0.5" style="color:var(--accent-us);">${esc(it.pron)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const act = e.target.dataset.ha; if (!act) return;
+        const id = e.target.closest('[data-hid]').dataset.hid;
+        const it = state.history.find(x => x.id === id);
+        if (!it) return;
+        const lang = it.dir === 'toZh' ? 'zh-TW' : (it.partner === 'jp' ? 'ja-JP' : 'en-US');
+
+        if (act === 'speak') speakFast(it.main, lang);
+        else if (act === 'show') openShowModal(it.main, it.pron, it.source, lang);
+        else if (act === 'fav') { it.fav = !it.fav; saveState(); renderHistory(); }
+        else if (act === 'del') { state.history = state.history.filter(x => x.id !== id); saveState(); renderHistory(); }
+      });
+
+      document.getElementById('histTabAll').addEventListener('click', () => {
+        histFilterMode = 'all';
+        document.getElementById('histTabAll').classList.add('active');
+        document.getElementById('histTabFav').classList.remove('active');
+        renderHistory();
+      });
+      document.getElementById('histTabFav').addEventListener('click', () => {
+        histFilterMode = 'fav';
+        document.getElementById('histTabFav').classList.add('active');
+        document.getElementById('histTabAll').classList.remove('active');
+        renderHistory();
+      });
+      document.getElementById('histSearchInput').addEventListener('input', renderHistory);
+      document.getElementById('wipeHistoryBtn').addEventListener('click', () => {
+        openConfirm('清空全部歷史紀錄', '確定要清除所有翻譯與收藏紀錄嗎？', () => {
+          state.history = []; sessionItems = []; saveState(); renderHistory(); renderConversationFeed();
+          showToast('已清空全部紀錄。');
+        });
+      });
+
+      /* ======================================================================
+         8. 頂部對象切換、語氣、主題、手動輸入與分頁事件
+         ====================================================================== */
+      function applyPartnerUI() {
+        const isJp = state.partner === 'jp';
+        const usBtn = document.getElementById('partnerUsBtn');
+        const jpBtn = document.getElementById('partnerJpBtn');
+
+        usBtn.style.background = !isJp ? 'var(--accent-us-bg)' : 'transparent';
+        usBtn.style.color = !isJp ? 'var(--accent-us)' : 'var(--text-muted)';
+        jpBtn.style.background = isJp ? 'var(--accent-jp-bg)' : 'transparent';
+        jpBtn.style.color = isJp ? 'var(--accent-jp)' : 'var(--text-muted)';
+
+        const spBadge = document.getElementById('splitPartnerBadge');
+        spBadge.textContent = isJp ? '🇯🇵 對方語言區 (日本語)' : '🇺🇸 對方語言區 (English)';
+        spBadge.style.background = isJp ? 'var(--accent-jp-bg)' : 'var(--accent-us-bg)';
+        spBadge.style.color = isJp ? 'var(--accent-jp)' : 'var(--accent-us)';
+        document.getElementById('splitPartnerBox').style.borderColor = isJp ? 'var(--accent-jp-border)' : 'var(--accent-us-border)';
+
+        updateMicButtonsUI();
+        updateDirectionHint();
+        renderPhrases();
+        renderConversationFeed();
+      }
+
+      function updateDirectionHint() {
+        const targetLabel = state.partner === 'jp' ? '日語' : '美語';
+        const hint = document.getElementById('directionHint');
+        if (state.manualDir === 'auto') hint.textContent = `方向：自動偵測（中文 ↔ ${targetLabel}）`;
+        else if (state.manualDir === 'toPartner') hint.textContent = `方向：強制 中文 → ${targetLabel}`;
+        else hint.textContent = `方向：強制 ${targetLabel} → 台灣繁中`;
+      }
+
+      document.getElementById('partnerUsBtn').addEventListener('click', () => {
+        state.partner = 'us'; saveState(); applyPartnerUI(); showToast('已切換為：🇺🇸 美國人道地美語模式');
+      });
+      document.getElementById('partnerJpBtn').addEventListener('click', () => {
+        state.partner = 'jp'; saveState(); applyPartnerUI(); showToast('已切換為：🇯🇵 日本人道地日語模式');
+      });
+
+      document.getElementById('swapDirBtn').addEventListener('click', () => {
+        const order = ['auto', 'toPartner', 'toZh'];
+        state.manualDir = order[(order.indexOf(state.manualDir) + 1) % order.length];
+        saveState(); updateDirectionHint();
+      });
+
+      document.querySelectorAll('#view-talk .tone-chip[data-tone]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tone = btn.dataset.tone; saveState();
+          document.querySelectorAll('#view-talk .tone-chip[data-tone]').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      function applySettingsUI() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+        document.getElementById('autoSpeakBtn').classList.toggle('active', state.autoSpeak);
+        document.getElementById('autoSpeakBtn').textContent = state.autoSpeak ? '🔊 自動朗讀：開' : '🔇 自動朗讀：關';
+        document.getElementById('speedToggleBtn').textContent = state.rate < 1.0 ? '🐢 語速：0.85x' : '⚡ 語速：1.0x';
+        document.querySelectorAll('#view-talk .tone-chip[data-tone]').forEach(b => b.classList.toggle('active', b.dataset.tone === state.tone));
+      }
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applySettingsUI();
+      });
+      document.getElementById('autoSpeakBtn').addEventListener('click', () => {
+        state.autoSpeak = !state.autoSpeak; saveState(); applySettingsUI();
+      });
+      document.getElementById('speedToggleBtn').addEventListener('click', () => {
+        state.rate = state.rate < 1.0 ? 1.0 : 0.85; saveState(); applySettingsUI();
+      });
+
+      // 文字輸入框與發送
+      const mainInput = document.getElementById('mainInput');
+      mainInput.addEventListener('input', () => {
+        document.getElementById('clearInputBtn').classList.toggle('hidden', !mainInput.value);
+      });
+      mainInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          translateWithGemini(mainInput.value);
+        }
+      });
+      document.getElementById('sendTextBtn').addEventListener('click', () => translateWithGemini(mainInput.value));
+      document.getElementById('clearInputBtn').addEventListener('click', () => {
+        mainInput.value = '';
+        document.getElementById('clearInputBtn').classList.add('hidden');
+        mainInput.focus();
+      });
+      document.getElementById('clearSessionBtn').addEventListener('click', () => {
+        sessionItems = [];
+        document.getElementById('resultCard').classList.add('hidden');
+        renderConversationFeed();
+      });
+
+      // 分頁切換
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === target));
+          const showBar = target === 'view-talk';
+          document.getElementById('bottomTalkBar').style.display = showBar ? 'block' : 'none';
+          document.body.classList.toggle('has-bottom-bar', showBar);
+          if (target === 'view-phrases') renderPhrases();
+          if (target === 'view-history') renderHistory();
+        });
+      });
+
+      /* ======================================================================
+         9. 引擎設定與「一鍵匯出獨立網頁檔 (index.html)」功能
+         ====================================================================== */
+      const settingsModal = document.getElementById('settingsModal');
+      function syncSettingsModalUI() {
+        document.querySelectorAll('#engineModeGroup .tone-chip').forEach(b => {
+          b.classList.toggle('active', b.dataset.engine === state.engineMode);
+        });
+        document.getElementById('customKeyInput').value = state.customApiKey || '';
+      }
+
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        syncSettingsModalUI();
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      });
+      document.getElementById('engineModeGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tone-chip'); if (!btn) return;
+        state.engineMode = btn.dataset.engine;
+        syncSettingsModalUI();
+      });
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.customApiKey = document.getElementById('customKeyInput').value.trim();
+        saveState();
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+        const names = { auto: '智慧雙引擎（AI＋免額度備援）', gemini: '純 Gemini AI', free: '免額度極速模式' };
+        showToast(`已套用：${names[state.engineMode]}`);
+      });
+
+      // 一鍵匯出乾淨、可直接部署到 GitHub Pages / Netlify / Vercel 的獨立 HTML 檔案
+      document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          // 清理執行階段的暫時畫面，確保匯出的網頁打開是乾淨初始狀態
+          const clearIds = ['conversationFeed', 'historyList', 'phrasesGrid', 'toastWrap', 'resRepliesWrap'];
+          clearIds.forEach(id => { const el = clone.querySelector('#' + id); if (el) el.innerHTML = ''; });
+          const hideIds = ['resultCard', 'loadingBanner', 'settingsModal', 'confirmDialog'];
+          hideIds.forEach(id => {
+            const el = clone.querySelector('#' + id);
+            if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+          });
+          const showM = clone.querySelector('#showModal');
+          if (showM) showM.classList.remove('open');
+          const inp = clone.querySelector('#mainInput');
+          if (inp) inp.value = '';
+          const keyInp = clone.querySelector('#customKeyInput');
+          if (keyInp) keyInp.value = '';
+
+          const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('已匯出 index.html！可直接上傳到 Netlify / GitHub Pages！');
+        } catch (err) {
+          showToast('匯出失敗，請重試。', 'warn');
+        }
+      });
+
+      // 匯出收藏與紀錄 JSON 備份
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.history, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `TalkFlow-紀錄備份-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已匯出收藏與歷史紀錄備份！');
+      });
+
+      // 初始化
+      window.addEventListener('load', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+        applySettingsUI();
+        applySplitFlipUI();
+        applyPartnerUI();
+        renderHistory();
+      });
+    })();
+  </script>
+</body>
+</html>
